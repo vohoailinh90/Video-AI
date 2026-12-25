@@ -15,6 +15,11 @@ not generative (Sora/Veo-style) footage.
 - The skills in `.claude/skills/` are upstream copies pinned by `skills-lock.json`. Do not hand-edit them (an update overwrites
   the edit). Update with `npx skills update`; reinstall with `npx skills add heygen-com/hyperframes -a claude-code --copy -y`.
   Skills run with full agent permissions, so review what an update changes before committing it.
+  Check `git diff skills-lock.json` after any `skills` command: a newer CLI (seen 2026-12-25) rewrites the lock as version 2 and
+  empties the `computedHash` of every skill it did not install. Do not commit that; keep the old entries and add only the new ones.
+- For a 3D scene, read `.claude/skills/hyperframes-animation/adapters/three.md` first, then the `threejs-*` skills for the three.js r188 API.
+  Those seven are written for live web pages, so where they disagree the adapter wins: render from `hf-seek`, never `setAnimationLoop`, a
+  clock or a CDN. The rules, a tested starter scene and the optional Blender setup are in `docs/3d-scenes.md`.
 
 ## Layout (this repo's convention)
 

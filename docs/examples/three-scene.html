@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script type="importmap">
+      { "imports": { "three": "./assets/vendor/three/three.module.js", "three/addons/": "./assets/vendor/three/addons/" } }
+    </script>
+    <style>
+      * { margin: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b1020; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      #three-layer { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="3" data-width="1920" data-height="1080">
+      <canvas id="three-layer" class="clip" data-start="0" data-duration="3" data-track-index="0"></canvas>
+    </div>
+    <script type="module">
+      import * as THREE from "three";
+      import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+      import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+      import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+      import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+      import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+      const W = 1920, H = 1080;
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("three-layer"), antialias: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = true;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1020);
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.5;
+      const camera = new THREE.PerspectiveCamera(35, W / H, 0.1, 100);
+
+      const knot = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(1, 0.34, 200, 32),
+        new THREE.MeshPhysicalMaterial({ color: 0xff7a45, roughness: 0.25, metalness: 0.4, clearcoat: 1 }),
+      );
+      knot.castShadow = true;
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x1a2340, roughness: 0.8 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.7;
+      floor.receiveShadow = true;
+      const key = new THREE.DirectionalLight(0xffffff, 3);
+      key.position.set(4, 6, 4);
+      key.castShadow = true;
+      scene.add(knot, floor, key);
+
+      const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.25, 0.4, 0.9));
+      composer.addPass(new OutputPass());
+
+      // The whole scene is a function of the time HyperFrames asks for; nothing here reads a clock.
+      function renderAt(t) {
+        knot.rotation.set(t * 0.5, t * 0.9, 0);
+        const a = -0.5 + t * 0.3;
+        camera.position.set(Math.sin(a) * 8, 1.4, Math.cos(a) * 8);
+        camera.lookAt(0, 0, 0);
+        composer.render(0);
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(window.__hfThreeTime || 0);
+    </script>
+  </body>
+</html>

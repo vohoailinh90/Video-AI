@@ -33,5 +33,5 @@ có audio). Quy ước của repo nằm trong [`CLAUDE.md`](CLAUDE.md).
 | `videos/<tên>.expected.json` | ngưỡng cho gate của team (độ dài, loudness, ...): nằm cạnh thư mục dự án, không nằm trong đó, vì `hyperframes init` từ chối thư mục không rỗng |
 | `videos/<tên>.inputs/` | file người vận hành đưa vào, cũng nằm cạnh thư mục dự án: giọng đọc tiếng Việt làm bằng `scripts/vo/synth.py` (các `vo-N.wav` đã chọn và `voiceover.json` của chúng) |
 | `scripts/` | công cụ dùng chung: `vo/` (lồng tiếng), `preview/` (trang xem thử), `radar/` (từ bản tin ra video) |
-| `docs/` | quy trình lồng tiếng, âm thanh tiếng Việt, từ bản tin ra video, `TEAM.md` |
+| `docs/` | quy trình lồng tiếng, âm thanh tiếng Việt, từ bản tin ra video, cảnh 3D (`3d-scenes.md`), `TEAM.md` |
 | `tests/` | test của `scripts/radar` |
